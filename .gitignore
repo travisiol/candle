@@ -1,0 +1,11 @@
+# Jamais dans le dépôt : clés, dépendances, fichiers de build
+.env
+.env.*
+!.env.example
+node_modules/
+.vercel/
+app/artifacts/
+app/cache/
+app/prof-*/
+# Vidéos : dossier de la session Vidéo
+trailer/

@@ -1,0 +1,22 @@
+{
+  "name": "nextcandle-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Next Candle : contrat de pari mutuel (Elysium), robot de règlement, bundle viem du site",
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "build": "esbuild src/chain.js --bundle --format=esm --minify --target=es2020 --outfile=../site/js/chain.bundle.js",
+    "keys": "node scripts/keys.mjs",
+    "deploy": "node scripts/deploy.mjs",
+    "keeper": "node scripts/keeper-once.mjs"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-viem": "^2.0.6",
+    "esbuild": "0.28.2",
+    "hardhat": "^2.30.0"
+  },
+  "dependencies": {
+    "viem": "2.58.8"
+  }
+}

@@ -1,0 +1,18 @@
+# TRANSITIONS — Next Candle (plan des scènes, F-166)
+
+> Une scène par section, une transition propre à chaque passage (référence de motion : christmascoin, shiny-ball). Fond commun `#030303` (le noir des images) : aucune démarcation entre sections (F-161, F-202). Le décor reste fixe ou bouge avec la caméra ; aucun décor animé au premier plan (F-225). Aucun texte derrière un objet (retour Blind Stock). Tout texte ivoire sur un fond qui reste sombre (retour Prelisted).
+> Pile : GSAP + ScrollTrigger + Lenis. Toutes les données affichées sont réelles (bougies HYPE 5 min de Hyperliquid).
+
+| # | Section | La scène | Images | Transition vers la suivante |
+|---|---|---|---|---|
+| 1 | **Hero : la bougie en direct** | La bougie de la ronde fond en 6 étapes sur le vrai chrono ; flamme animée ; néons qui suivent le camp qui mène ; clôture verte ou rouge. | `hero-stage-*` (fait) | **La caméra descend** : le titre et le chrono montent et s'effacent, la scène glisse plus lentement (parallaxe), la brume du bas devient le sol de la section 2. |
+| 2 | **Le registre (« Every candle, on the record »)** | Une rangée de bougies consumées : chacune est une vraie bougie HYPE déjà fermée (les 12 dernières), éclairée en vert ou en rouge selon son vrai résultat, avec son heure et son %. Un clic ouvre la bougie sur Hyperliquid (la preuve). | Provisoire : bougie consumée découpée dans `hero-stage-20-green|red` ; **à faire** : la tablette de pierre (prompt R1) | Les bougies arrivent de gauche à droite au scroll ; la dernière à droite est la bougie en cours, encore allumée. La rangée sort par le haut pendant que la section 3 s'épingle. |
+| 3 | **Comment ça marche (épinglée)** | La bougie pleine au centre. En 3 temps pilotés par la molette (F-044, F-047) : 1. on choisit vert ou rouge avant l'ouverture ; 2. elle brûle 5 minutes (le scroll la fait fondre, étape par étape) ; 3. elle ferme verte ou rouge et les gagnants se partagent la cagnotte (l'image de fin s'allume). | `hero-stage-*` (fait), `hero-stage-20-green` | Le dernier temps (fin verte) **inonde la page en vert** puis s'éteint dans le noir de la section 4. |
+| 4 | **La cagnotte** | Deux coupelles de cire, une verte, une rouge, qui se remplissent ; le calcul du partage dit simplement (« 1,000 HYPE on green, 600 on red, green closes → every green HYPE comes back as 1.6 HYPE, before the game fee »). Les frais ne sont écrits qu'une fois validés (fiche § 6). | **à faire** : les deux coupelles (prompt R2) | Les chiffres se remplacent (roulement) ; la section suivante monte par-dessus. |
+| 5 | **Les règles (la preuve)** | Une fiche courte en capitales condensées, une règle par ligne : le prix vient de Hyperliquid ; chaque clôture est liée à sa bougie ; on mise avant l'ouverture, plus après ; le contrat lira le prix lui-même dès la mise à jour HyperCore. Pas de puces décoratives (F-083). | aucune | Fondu vers la scène finale. |
+| 6 | **Final : la prochaine bougie** | Le même chrono en direct, au centre, au-dessus d'une rangée de bougies neuves pas encore allumées ; les deux boutons Green / Red. | **à faire** : la rangée de bougies neuves (prompt R3) | — puis le pied de page (avertissement de risque, « not affiliated with Hyperliquid »). |
+
+## Ce qui attend une décision
+- **Les frais** (fiche § 6 : 3 % de la cagnotte, 1,5 % pour les détenteurs du token) : pas encore validés, donc pas affichés.
+- **La section token** (Montra, paire HYPE) : ajoutée quand le token et les frais sont validés. Jamais de date de lancement sur le site (F-212, F-222).
+- **Les marchés** (BTC, actions de HIP-3) : le site commence par HYPE ; les autres bougies s'ajoutent quand le contrat les gère.

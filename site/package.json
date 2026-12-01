@@ -1,0 +1,9 @@
+{
+  "name": "nextcandle-site",
+  "private": true,
+  "type": "module",
+  "description": "Site statique Next Candle + la route /api/keeper (Vercel)",
+  "dependencies": {
+    "viem": "2.58.8"
+  }
+}

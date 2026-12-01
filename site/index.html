@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Next Candle — Call the next candle</title>
+<meta name="description" content="Every 5 minutes a new Hyperliquid candle opens. Bet HYPE on green or red. Winners split the pot.">
+<link rel="icon" href="img/favicon.png">
+<meta property="og:title" content="Next Candle — Call the next candle">
+<meta property="og:description" content="Every 5 minutes a new Hyperliquid candle opens. Bet HYPE on green or red. Winners split the pot.">
+<meta property="og:image" content="img/og.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#030303">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="img/hero-stage-100.webp">
+<link rel="preload" as="image" href="img/title-wax.webp">
+<link rel="stylesheet" href="css/site.css?v=49">
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="#" aria-label="Next Candle, home">
+    <img class="brand-logo" src="img/logo.png" alt="" width="89" height="128">
+    <span class="brand-name">Next Candle</span>
+  </a>
+  <div class="hdr-w">
+    <button class="hdr-wallet" type="button" data-hdr-wallet><span class="hdr-wick" aria-hidden="true"><img src="img/flame.webp" alt="" width="220" height="810"></span><span>Connect wallet</span></button>
+    <div class="slip-wallets hdr-list" data-hdr-list hidden></div>
+  </div>
+</header>
+
+<main>
+  <section class="hero" id="top" aria-label="The live candle">
+    <div class="stage-wrap">
+    <div class="stage" aria-hidden="true">
+      <!-- la bougie fond pendant la ronde : une image par étape, la suivante se fond par-dessus (même cadrage, F-163) -->
+      <img class="scene stage-img on" data-stage="0" src="img/hero-stage-100.webp" alt="" width="1536" height="1024">
+      <img class="scene stage-img" data-stage="1" src="img/hero-stage-80.webp" alt="" width="1536" height="1024">
+      <img class="scene stage-img" data-stage="2" src="img/hero-stage-60.webp" alt="" width="1536" height="1024">
+      <img class="scene stage-img" data-stage="3" src="img/hero-stage-40.webp" alt="" width="1536" height="1024">
+      <img class="scene stage-img" data-stage="4" src="img/hero-stage-30.webp" alt="" width="1536" height="1024">
+      <img class="scene stage-img" data-stage="5" src="img/hero-stage-20.webp" alt="" width="1536" height="1024">
+      <img class="scene scene-green" src="img/hero-stage-20-green.webp" alt="" width="1536" height="1024">
+      <img class="scene scene-red" src="img/hero-stage-20-red.webp" alt="" width="1536" height="1024">
+      <div class="wick"><div class="halo"></div><div class="wick-patch"></div><img class="flame-img" src="img/flame.webp" alt="" width="220" height="810"></div>
+    </div>
+    </div>
+    <div class="glow glow-green" aria-hidden="true"></div>
+    <div class="glow glow-red" aria-hidden="true"></div>
+
+    <div class="hero-fg">
+    <div class="hero-copy">
+      <h1 class="title title-wax"><img src="img/title-wax.webp" alt="" width="1431" height="726" fetchpriority="high"><span class="sr">Call the next candle.</span></h1>
+      <p class="lede">Every 5 minutes a new Hyperliquid candle opens. Bet HYPE on green or red. Winners split the pot.</p>
+      <div class="picks">
+        <a class="btn btn-green" href="#play" data-bet="green"><span class="half" aria-hidden="true"></span>Green</a>
+        <a class="btn btn-red" href="#play" data-bet="red"><span class="half" aria-hidden="true"></span>Red</a>
+      </div>
+    </div>
+
+    <div class="clock" id="round">
+      <div class="clock-label" data-label>Bets close in</div>
+      <div class="clock-num" role="timer" aria-live="off" data-clock>--:--</div>
+      <div class="clock-live" data-live>Connecting to Hyperliquid…</div>
+      <div class="clock-live hero-pot" data-hero-pot hidden></div>
+      <div class="streak" aria-label="Last closed HYPE candles"><span class="streak-cap">Last closes</span><ol class="streak-row" data-streak></ol></div>
+      <p class="sr" aria-live="polite" data-announce></p>
+    </div>
+    </div>
+  </section>
+
+  <!-- 3. Comment ça marche : épinglée, la molette fait fondre la bougie -->
+  <section class="how" id="how" aria-labelledby="how-title">
+    <div class="how-pin">
+      <!-- la scène en plein écran, fondue sur ses 4 bords comme le hero ; la molette fait fondre la bougie en continu -->
+      <div class="how-stage" aria-hidden="true">
+        <img class="how-img" src="img/hero-stage-100.webp" alt="" width="1536" height="1024" loading="lazy" style="opacity:1">
+        <img class="how-img" src="img/hero-stage-80.webp" alt="" width="1536" height="1024" loading="lazy">
+        <img class="how-img" src="img/hero-stage-60.webp" alt="" width="1536" height="1024" loading="lazy">
+        <img class="how-img" src="img/hero-stage-40.webp" alt="" width="1536" height="1024" loading="lazy">
+        <img class="how-img" src="img/hero-stage-30.webp" alt="" width="1536" height="1024" loading="lazy">
+        <img class="how-img" src="img/hero-stage-20.webp" alt="" width="1536" height="1024" loading="lazy">
+        <img class="how-img how-win" src="img/hero-stage-20-green.webp" alt="" width="1536" height="1024" loading="lazy">
+        <div class="wick how-wick"><div class="halo"></div><div class="wick-patch"></div><img class="flame-img" src="img/flame.webp" alt="" width="220" height="810"></div>
+      </div>
+      <div class="how-flood" aria-hidden="true"></div>
+      <div class="how-copy">
+        <p class="kicker">How it works</p>
+        <h2 class="h2" id="how-title">How a round<br>plays out</h2>
+        <ol class="steps">
+          <li class="step is-on"><p class="step-word"><span>Pick.</span></p><p class="step-line">Green or red, before the candle opens. Bets lock the second it does.</p></li>
+          <li class="step"><p class="step-word"><span>Burn.</span></p><p class="step-line">Five minutes on Hyperliquid's real HYPE price. No more bets, no way out.</p></li>
+          <li class="step"><p class="step-word"><span>Split.</span></p><p class="step-line">The losing side's HYPE goes to the winners, in proportion to each bet.</p></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. La cagnotte : deux coupelles de cire, la verte plus pleine ; chaque chiffre au-dessus de sa coupelle -->
+  <section class="pot" id="pot" aria-labelledby="pot-title">
+    <div class="scene3x2">
+      <img class="scene3x2-img" src="img/pot-bowls.webp" alt="Two stone dishes of liquid wax, a fuller green one and a smaller red one" width="1536" height="1024" loading="lazy">
+      <span class="pot-glow pot-glow-g" aria-hidden="true"></span><span class="pot-glow pot-glow-r" aria-hidden="true"></span>
+      <div class="pot-head">
+        <p class="kicker">The pot</p>
+        <h2 class="h2" id="pot-title">The losing side<br>pays the winners</h2>
+      </div>
+      <div class="pot-side pot-green"><span class="pot-num"><span class="pot-in">1,000</span></span><span class="pot-cap">HYPE on green</span></div>
+      <div class="pot-side pot-red"><span class="pot-num"><span class="pot-in">600</span></span><span class="pot-cap">HYPE on red</span></div>
+      <p class="pot-result">The candle closes green. Every HYPE on green comes back as <b>1.6 HYPE</b>, before the game fee.</p>
+    </div>
+  </section>
+
+  <!-- 5. Les règles : gravées sur la face de la stèle de basalte -->
+  <section class="rules" id="rules" aria-labelledby="rules-title">
+    <div class="scene3x2">
+      <img class="scene3x2-img" src="img/rules-slab.webp" alt="" width="1536" height="1024" loading="lazy">
+      <div class="rules-head">
+        <p class="kicker">The rules</p>
+        <h2 class="h2" id="rules-title">Four rules,<br>all public</h2>
+      </div>
+      <dl class="rule-list">
+        <div class="rule"><dt>Hyperliquid sets the price.</dt><dd>Our keeper posts each open and close from the HYPE 5-minute candle on Hyperliquid. Compare any round with Hyperliquid's chart.</dd></div>
+        <div class="rule"><dt>Bets lock before the open.</dt><dd>Bets close 15 seconds before the candle opens. You can never bet on a candle you have already seen move.</dd></div>
+        <div class="rule"><dt>The pot is mutual.</dt><dd>The house never takes the other side of your bet. The losing side pays the winning side.</dd></div>
+        <div class="rule"><dt>Every close stays public.</dt><dd>Each round links to its Hyperliquid candle, its open and its close, for anyone to check.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- 6. Final : une rangée de bougies neuves, pas encore allumées ; le chrono au-dessus -->
+  <section class="final" id="play" aria-labelledby="final-title">
+    <div class="scene3x2">
+      <img class="scene3x2-img" src="img/final-row.webp" alt="A row of new candles; the one in the middle lights up for the next round" width="1536" height="1024" loading="lazy">
+      <div class="wick final-wick" aria-hidden="true"><div class="halo"></div><img class="flame-img" src="img/flame.webp" alt="" width="220" height="810"></div>
+      <div class="final-head">
+        <p class="kicker" data-final-label>Bets close in</p>
+        <div class="final-clock" aria-hidden="true" data-final-clock>--:--</div>
+        <h2 class="h2" id="final-title">The next candle is waiting.</h2>
+      </div>
+      <div class="picks final-picks">
+        <a class="btn btn-green" href="#play" data-bet="green"><span class="half" aria-hidden="true"></span>Green</a>
+        <a class="btn btn-red" href="#play" data-bet="red"><span class="half" aria-hidden="true"></span>Red</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <a class="brand" href="#top" aria-label="Next Candle, back to top"><img class="brand-logo" src="img/logo.png" alt="" width="89" height="128"><span class="brand-name">Next Candle</span></a>
+  <p class="foot-note">Betting on prices can lose you money. Nothing here is financial advice. Next Candle is not affiliated with Hyperliquid.</p>
+</footer>
+
+
+<!-- Le ticket de pari : chaque bouton Green / Red l'ouvre, côté déjà choisi (retour du 1er déc. : « quand je clique ça ne fait rien ») -->
+<div class="slip-scrim" data-slip-close hidden></div>
+<aside class="slip" data-lenis-prevent role="dialog" aria-modal="true" aria-labelledby="slip-title" hidden>
+  <!-- en tête : la vraie bougie du site, éclairée de la couleur choisie (pas de sceau-logo, retour du 1er déc.) -->
+  <div class="slip-scene" aria-hidden="true"><img src="img/hero-stage-100.webp" alt="" width="1536" height="1024"><span class="slip-light"></span></div>
+  <button class="slip-x" type="button" data-slip-close aria-label="Close the bet ticket">Close</button>
+  <p class="kicker slip-kicker">Round <span data-slip-round>/—</span> · bets close in <span class="num" data-slip-clock>--:--</span></p>
+  <h2 class="slip-title" id="slip-title">Call the next candle</h2>
+  <div class="slip-sides" role="radiogroup" aria-label="Your side">
+    <button class="side side-green" type="button" role="radio" aria-checked="true" data-side="green"><span class="half" aria-hidden="true"></span><span><b>Green</b><small>HYPE closes above its open</small></span></button>
+    <button class="side side-red" type="button" role="radio" aria-checked="false" data-side="red"><span class="half" aria-hidden="true"></span><span><b>Red</b><small>HYPE closes below its open</small></span></button>
+  </div>
+  <label class="slip-amount"><span>Your bet</span><input type="text" inputmode="decimal" value="10" data-slip-amount aria-label="Bet amount in HYPE"><span class="unit">HYPE</span></label>
+  <div class="chips" data-chips>
+    <button type="button" data-v="1">1</button><button type="button" data-v="5">5</button><button type="button" data-v="10" class="is-on">10</button><button type="button" data-v="25">25</button><button type="button" data-v="50">50</button>
+  </div>
+  <p class="slip-pot" data-slip-pot hidden></p>
+  <p class="slip-line" data-slip-line></p>
+  <!-- le bouton : on allume la bougie (la vraie flamme du site), pas une pilule générique -->
+  <button class="btn-light" type="button" data-slip-go><span class="btn-light-flame" aria-hidden="true"><img src="img/flame.webp" alt="" width="220" height="810"></span><span class="btn-light-txt"><b>Light your candle</b><small>Connect a wallet to place this bet</small></span></button>
+  <div class="slip-wallets" data-slip-wallets hidden></div>
+  <p class="slip-note" data-slip-note aria-live="polite" hidden></p>
+  <p class="slip-who" data-slip-who hidden></p>
+  <!-- les rondes jouées depuis ce navigateur, avec ce qui reste à réclamer -->
+  <section class="slip-mine" data-slip-mine hidden aria-label="Your candles">
+    <p class="kicker">Your candles</p>
+    <p class="slip-mine-line" data-slip-mine-line></p>
+    <ol class="slip-hist" data-slip-hist></ol>
+    <button class="slip-claim" type="button" data-slip-claim hidden>Claim</button>
+  </section>
+</aside>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="js/config.js?v=1"></script>
+<script src="js/hero.js?v=19"></script>
+<script src="js/slip.js?v=11"></script>
+<script src="js/sections.js?v=19"></script>
+</body>
+</html>

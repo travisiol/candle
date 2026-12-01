@@ -1,0 +1,363 @@
+/* Next Candle — hero (DA « Drop Night »). Vert et rouge relevés sur le logo v2 (F-037). */
+:root{
+  --bg:#030303;          /* le noir mesuré dans l'image : aucun cadre visible */
+  --text:#F3EFE6;          /* cire ivoire */
+  --muted:#A7A296;
+  --line:rgba(243,239,230,.14);
+  --green:#03CB71;          /* vert du logo */
+  --red:#D90D28;            /* rouge du logo */
+  --red-text:#F2445A;       /* le même rouge, éclairci pour un petit texte sur noir (contraste ≥ 4,5) */
+  --on-green:#021A0E;
+  --on-red:#FFFFFF;
+  --display:"Big Shoulders Display",Impact,sans-serif;
+  --body:Inter,system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,monospace;
+  --eo:cubic-bezier(.22,1,.36,1);
+  --g:.6;                  /* intensité du néon vert (0-1), pilotée par le prix */
+  --r:.6;                  /* intensité du néon rouge */
+  --cx:58.1%;              /* position de la bougie et de la flamme dans l'image 1536x1024 */
+  /* la composition vit dans un cadre centré de 1440 px max : sur grand écran, la bougie reste près du texte (retour Blind Stock du 1er déc.) */
+  --frame:min(100vw,1440px);
+  --fx:calc((100vw - var(--frame)) / 2);
+  --candle-x:calc(var(--fx) + var(--frame) * .56);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
+body{font:400 16px/1.5 var(--body);min-height:100vh}
+/* rien ne déborde à l'horizontale (clip, pas hidden : ne casse ni sticky ni l'épinglage, F-141) */
+main,.foot{overflow-x:clip}
+a{color:inherit}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- Header ---------- */
+.top{position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:20px clamp(20px,4vw,56px) 36px;
+  background:linear-gradient(180deg,rgba(3,3,3,.94) 0,rgba(3,3,3,.75) 55%,rgba(3,3,3,0) 100%);pointer-events:none}
+.top a{pointer-events:auto}   /* le texte qui défile passe sous un fondu noir, jamais sous le logo à nu */
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none}
+.brand-logo{width:24px;height:auto;display:block}
+.brand-name{font:800 20px/1 var(--display);letter-spacing:.02em;text-transform:uppercase}
+/* bouton wallet de l'en-tête, de la même famille que « Light your candle » : une mèche dans sa niche.
+   Déconnecté : mèche éteinte. Connecté : la vraie flamme du site s'allume (connecté = bougie allumée). */
+.hdr-w{position:relative;pointer-events:auto}
+.hdr-wallet{display:inline-flex;align-items:center;gap:12px;height:46px;padding:0 18px 0 6px;border-radius:12px;cursor:pointer;
+  background:linear-gradient(180deg,rgba(243,239,230,.1),rgba(243,239,230,.03)),#0b0b0a;color:var(--text);border:1px solid rgba(243,239,230,.28);
+  font:800 17px/1 var(--display);text-transform:uppercase;letter-spacing:.02em;transition:border-color .25s ease,transform .16s var(--eo)}
+.hdr-wallet:hover{border-color:rgba(255,200,130,.7)}
+.hdr-wallet:active{transform:scale(.97)}
+.hdr-wallet:focus-visible{outline:2px solid var(--text);outline-offset:3px}
+.hdr-wick{position:relative;width:30px;height:34px;flex:none;border-radius:8px;background:#020202;overflow:hidden}
+.hdr-wick::before{content:"";position:absolute;left:50%;bottom:4px;width:2px;height:9px;margin-left:-1px;border-radius:1px;background:linear-gradient(#1a1a1a,#6b6257)}   /* la mèche */
+.hdr-wick img{position:absolute;left:50%;bottom:9px;height:24px;width:auto;max-width:none;transform:translateX(-50%) scale(0);transform-origin:50% 100%;mix-blend-mode:screen;transition:transform .5s cubic-bezier(.2,.9,.3,1.2)}
+.hdr-wallet:hover .hdr-wick img{transform:translateX(-50%) scale(.45)}          /* au survol, une petite flamme hésite */
+.hdr-wallet.is-on .hdr-wick img{transform:translateX(-50%) scale(1)}           /* connecté : allumée */
+.hdr-wallet.is-on{font:500 13px/1 var(--mono);text-transform:none;letter-spacing:0}
+.hdr-list{position:absolute;right:0;top:50px;min-width:220px;margin:0;padding:6px;border-radius:12px;background:#0d0d0c;box-shadow:0 0 0 1px var(--line),0 20px 40px -10px rgba(0,0,0,.9)}
+
+/* ---------- Boutons : la flamme coupée du logo, deux moitiés de même poids ---------- */
+.btn{--h:52px;position:relative;display:inline-flex;align-items:center;justify-content:center;gap:12px;height:var(--h);min-width:150px;padding:0 26px;font:700 15px/1 var(--body);letter-spacing:.01em;text-decoration:none;cursor:pointer;
+  transition:transform .16s var(--eo),box-shadow .3s var(--eo),opacity .25s ease,filter .25s ease}
+.btn:active{transform:scale(.97)}
+.btn:focus-visible{outline:2px solid var(--text);outline-offset:3px}
+.half{width:14px;height:20px;flex:none;background:currentColor;-webkit-mask:url(../img/logo-mark.png) center/contain no-repeat;mask:url(../img/logo-mark.png) center/contain no-repeat;transition:transform .3s var(--eo)}
+@media (hover:hover){ .btn:hover .half{transform:translateY(-2px) scale(1.15)} }
+.picks{display:flex;gap:6px}
+.btn-green{--c:var(--green);--ct:var(--green);--c-rgb:3,203,113;--on:var(--on-green);border-radius:999px 6px 6px 999px}
+.btn-red{--c:var(--red);--ct:var(--red-text);--c-rgb:217,13,40;--on:var(--on-red);border-radius:6px 999px 999px 6px}
+.btn-green,.btn-red{color:var(--ct);background:rgba(var(--c-rgb),.22);box-shadow:inset 0 0 0 1px rgba(var(--c-rgb),.7),inset 0 0 26px rgba(var(--c-rgb),.35),0 0 calc(40px * var(--k)) -8px rgba(var(--c-rgb),calc(.75 * var(--k)))}
+/* chaque bouton respire avec le néon de son camp : ils vivent avec la bougie sans pousser vers un côté */
+.btn-green{--k:var(--g)} .btn-red{--k:var(--r)}
+.btn-green:hover,.btn-red:hover{color:var(--on);background:var(--c);box-shadow:inset 0 0 0 1px var(--c)}   /* survol sobre : le bouton se remplit, rien de plus (retour Prelisted) */
+/* pendant le résultat, le côté gagnant s'allume et l'autre s'éteint */
+.hero.is-green .btn-green,.hero.is-red .btn-red{color:var(--on);background:var(--c);box-shadow:0 0 48px -6px rgba(var(--c-rgb),.85)}
+.hero.is-green .btn-red,.hero.is-red .btn-green{opacity:.35}
+
+
+/* ---------- Hero ---------- */
+.hero{position:relative;height:100vh;height:100svh;min-height:640px;overflow:hidden;isolation:isolate}
+/* le bas du hero se fond dans le noir de la section suivante : aucune démarcation (F-161, F-221) */
+.hero::after{content:"";position:absolute;inset:auto 0 0;height:22%;background:linear-gradient(180deg,rgba(3,3,3,0),var(--bg));pointer-events:none;z-index:-1}
+/* La scène garde la hauteur de l'écran sans jamais être agrandie (1024 px max) ; ses quatre bords se fondent dans le noir. */
+.stage{--sh:min(100svh,1024px);position:absolute;top:50%;left:var(--candle-x);height:var(--sh);width:calc(var(--sh) * 1.5);flex:none;transform:translate(calc(-1 * var(--cx)),-50%);z-index:-2;
+  -webkit-mask:linear-gradient(90deg,transparent 0,#000 22%,#000 78%,transparent 100%),linear-gradient(180deg,transparent 0,#000 6%,#000 92%,transparent 100%);-webkit-mask-composite:source-in;
+  mask:linear-gradient(90deg,transparent 0,#000 22%,#000 78%,transparent 100%),linear-gradient(180deg,transparent 0,#000 6%,#000 92%,transparent 100%);mask-composite:intersect}
+.scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* l'image de la ronde reste à pleine opacité ; seule l'image du résultat se fond par-dessus (pas de creux) */
+.scene-green,.scene-red{opacity:0;transition:opacity .7s var(--eo)}
+.hero.is-green .scene-green,.hero.is-red .scene-red{opacity:1}
+/* La bougie fond pendant la ronde : 6 images de la même scène (100 → 20 %) ; la suivante se fond par-dessus.
+   La mèche (position et taille de la flamme) est réglée en % de l'image par le script, étape par étape. */
+/* aucun z-index ici : il isolerait la flamme (rectangle noir) ; l'ordre du HTML suffit (étapes croissantes, puis résultats, puis la mèche) */
+.stage-img{opacity:0;transition:opacity 1.4s var(--eo)}
+.stage-img.on{opacity:1}
+.stage-img.under{opacity:1;transition:none}     /* en montant d'étape, la précédente reste dessous pendant le fondu : pas de creux */
+/* pas de transform sur ce conteneur : il isolerait la flamme et le mode « screen » ne traverserait plus (rectangle noir) */
+.wick{--wx:58.07%;--wy:20%;--fh:9.4%;position:absolute;left:var(--wx);top:calc(var(--wy) - var(--fh) * .97);height:var(--fh);width:calc(var(--fh) * .1811);margin-left:calc(var(--fh) * -.09055);
+  pointer-events:none;transition:top 1.4s var(--eo),height 1.4s var(--eo),width 1.4s var(--eo),margin-left 1.4s var(--eo),left 1.4s var(--eo)}
+.wick-patch{position:absolute;left:50%;bottom:-6%;width:280%;height:118%;transform:translateX(-50%);border-radius:50%;
+  background:radial-gradient(closest-side,rgba(26,10,4,.97) 0,rgba(26,10,4,.9) 50%,rgba(26,10,4,0) 100%)}
+.flame-img{position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:screen;transform-origin:50% 96%;transition:filter .7s var(--eo)}
+.halo{position:absolute;left:50%;top:55%;width:900%;aspect-ratio:1;   /* centré par GSAP (xPercent/yPercent) : un transform CSS serait figé en px et décollerait le halo de la mèche */
+  border-radius:50%;mix-blend-mode:screen;
+  background:radial-gradient(closest-side,rgba(255,200,130,.20),rgba(255,160,80,.06) 55%,transparent 100%);transition:background .7s var(--eo)}
+.hero.is-green .flame-img,.how-wick.is-win .flame-img{filter:hue-rotate(105deg) saturate(1.6) brightness(1.05)}
+.hero.is-red .flame-img{filter:hue-rotate(-28deg) saturate(1.8)}
+.hero.is-green .halo{background:radial-gradient(closest-side,rgba(3,203,113,.3),rgba(3,203,113,.08) 55%,transparent)}
+.hero.is-red .halo{background:radial-gradient(closest-side,rgba(217,13,40,.32),rgba(217,13,40,.08) 55%,transparent)}
+/* néons : posés sur les bords de l'écran (pas de la scène), ils prolongent la brume colorée de l'image (F-159) */
+.glow{position:absolute;top:48%;height:52%;width:44vw;z-index:-1;pointer-events:none;mix-blend-mode:screen;transition:opacity .8s ease;transform:translateX(-50%)}
+.glow-green{left:calc(var(--candle-x) - var(--frame) * .24);background:radial-gradient(50% 45% at 50% 62%,rgba(3,203,113,.34),transparent 75%);opacity:var(--g)}
+.glow-red{left:calc(var(--candle-x) + var(--frame) * .24);background:radial-gradient(50% 45% at 50% 62%,rgba(217,13,40,.38),transparent 75%);opacity:var(--r)}
+.hero.is-green .glow,.hero.is-red .glow{opacity:0}
+
+.hero-copy{position:absolute;left:calc(var(--fx) + clamp(20px,6vw,86px));top:50%;transform:translateY(-50%);width:calc(var(--frame) * .44)}
+.title{font:900 clamp(56px,calc(var(--frame) * .064),104px)/.88 var(--display);text-transform:uppercase;letter-spacing:-.005em}
+.title .w{display:inline-block}
+.title-wax{line-height:0}
+.title-wax img{display:block;width:min(100%,640px);height:auto}   /* lettrage en cire (image ChatGPT) ; le texte reste dans la page */
+.lede{margin:24px 0 32px;max-width:420px;font-size:17px;color:var(--muted)}
+
+/* Le compte à rebours : la pièce maîtresse, à droite de la bougie */
+.clock{position:absolute;left:calc(var(--candle-x) + var(--frame) * .12);top:50%;transform:translateY(-38%);min-width:min(30vw,440px)}
+.clock-label{font:800 20px/1 var(--display);text-transform:uppercase;letter-spacing:.02em;color:var(--muted);margin-bottom:10px}
+.clock-label .rn{color:var(--text)}
+.clock-num{font:900 clamp(104px,calc(var(--frame) * .104),168px)/1 var(--display);letter-spacing:.01em;display:flex;transition:color .3s ease}
+.clock-num .d{display:inline-block;width:.5em;text-align:center;overflow:hidden;vertical-align:top;height:1em;position:relative}
+.clock-num .d i{display:block;font-style:normal}
+.clock-num .c{display:inline-block;width:.24em;text-align:center}
+.clock-live{margin-top:12px;font:400 15px/1.4 var(--body);color:var(--muted)}
+.clock-live b{font:500 15px/1 var(--mono);color:var(--text)}
+.clock-live .up,.clock-live .down{font:500 15px/1 var(--mono)}
+.up{color:var(--green)} .down{color:var(--red-text)}
+/* jamais de vert sur la brume verte ni de rouge sur la brume rouge : les chiffres restent ivoire, la couleur passe par un mot */
+.clock-label .up,.clock-label .down{font-weight:600}
+
+/* Calques du hero : la scène et le premier plan sont pilotés par le scroll ; l'arrivée anime leur intérieur (F-168) */
+.stage-wrap{position:absolute;inset:0;z-index:-2;pointer-events:none}
+.hero-fg{position:absolute;inset:0;pointer-events:none}
+.hero-fg .hero-copy,.hero-fg .clock{pointer-events:auto}
+
+/* ---------- Sections : même noir partout, aucune démarcation (F-161) ---------- */
+.pad{padding-inline:calc(var(--fx) + clamp(20px,6vw,86px))}
+.kicker{font:800 20px/1 var(--display);text-transform:uppercase;letter-spacing:.02em;color:var(--muted);margin-bottom:16px}
+.h2{font:900 clamp(48px,calc(var(--frame) * .06),88px)/.9 var(--display);text-transform:uppercase;letter-spacing:-.003em}
+.h2 .wm{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.04em}
+.h2 .wi{display:inline-block}
+.body{font-size:17px;line-height:1.55;color:var(--muted);max-width:440px}
+
+/* 3. Comment ça marche : épinglée ; la molette fait fondre la bougie, puis elle ferme verte */
+.how-pin{position:relative;height:100vh;overflow:hidden;isolation:isolate;container-type:inline-size}
+.how-stage{--sh:min(100svh,1024px);position:absolute;top:50%;left:calc(var(--fx) + var(--frame) * .34);height:var(--sh);width:calc(var(--sh) * 1.5);transform:translate(-58.1%,-50%);z-index:-2;
+  -webkit-mask:radial-gradient(ellipse 49% 50% at 50% 52%,#000 38%,transparent 100%);mask:radial-gradient(ellipse 49% 50% at 50% 52%,#000 38%,transparent 100%)}
+.how-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
+/* au 3e temps, la lumière verte déborde de la scène et inonde la page */
+.how-flood{position:absolute;inset:0;z-index:-1;pointer-events:none;mix-blend-mode:screen;opacity:0;
+  background:radial-gradient(70% 70% at 34% 62%,rgba(3,203,113,.42),rgba(3,203,113,.12) 55%,rgba(3,203,113,0) 100%);
+  -webkit-mask:linear-gradient(180deg,#000 55%,transparent 100%);mask:linear-gradient(180deg,#000 55%,transparent 100%)}
+.how-copy{position:absolute;left:calc(var(--fx) + var(--frame) * .6);top:50%;transform:translateY(-50%);width:calc(var(--frame) * .34)}
+.steps{list-style:none;margin-top:32px;position:relative;min-height:180px}
+/* une seule étape à la fois : elle remplace la précédente (pas d'étapes grisées illisibles) */
+.step{position:absolute;inset:0 auto auto 0;opacity:0;transform:translateY(14px);transition:opacity .35s var(--eo),transform .45s var(--eo)}
+.step.is-on{opacity:1;transform:none}
+.steps{min-height:220px}
+/* un grand mot par temps, qui monte dans son masque quand la molette change d'étape (pas de liste titre + paragraphe, retour Backed) */
+.step-word{font:900 clamp(88px,9cqw,150px)/.9 var(--display);text-transform:uppercase;overflow:hidden;padding-bottom:.04em}
+.step-word span{display:inline-block;transform:translateY(105%);transition:transform .6s var(--eo)}
+.step.is-on .step-word span{transform:none}
+.step-line{margin-top:14px;font-size:18px;line-height:1.5;color:var(--muted);max-width:380px}
+
+/* Scènes 3:2 des sections 4 à 6 : l'image occupe TOUTE la largeur (jamais un cadre posé sur le noir, retour du 1er déc.)
+   et ne se fond qu'en haut et en bas, sur une longue distance ; textes et chiffres posés en % de l'image, sur ses zones sombres */
+.scene3x2{position:relative;width:min(100%,calc(100svh * 1.5));margin-inline:auto;aspect-ratio:1536/1024;container-type:inline-size}   /* jamais plus haute que l'écran (retour Prelisted), proportions de l'image gardées   /* pleine largeur, proportions de l'image : rien n'est recadré, aucun texte ne glisse sur un objet */
+.scene3x2-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  -webkit-mask:linear-gradient(90deg,transparent 0,#000 12%,#000 88%,transparent 100%),linear-gradient(180deg,transparent 0,#000 18%,#000 80%,transparent 100%);-webkit-mask-composite:source-in;
+  mask:linear-gradient(90deg,transparent 0,#000 12%,#000 88%,transparent 100%),linear-gradient(180deg,transparent 0,#000 18%,#000 80%,transparent 100%);mask-composite:intersect}
+/* la cire des coupelles brille doucement : la lumière déjà peinte dans l'image respire (F-159) */
+.pot-glow{position:absolute;border-radius:50%;pointer-events:none;mix-blend-mode:screen;animation:potBreath 3.6s ease-in-out infinite}
+.pot-glow-g{left:23.4%;top:65%;width:30.7%;height:11.2%;background:radial-gradient(closest-side,rgba(60,255,150,.45),rgba(3,203,113,.15) 60%,transparent)}
+.pot-glow-r{left:57.5%;top:65.9%;width:27%;height:13.3%;background:radial-gradient(closest-side,rgba(255,60,80,.42),rgba(217,13,40,.14) 60%,transparent);animation-delay:-1.8s}
+@keyframes potBreath{0%,100%{opacity:.35}50%{opacity:.9}}
+/* section finale : la bougie du milieu (la prochaine) s'allume quand on arrive */
+.final-wick{--wx:50.07%;--wy:47.2%;--fh:0%}            /* la flamme grandit depuis la mèche (hauteur animée : pas de transform sur ce conteneur) */
+.final.is-lit .final-wick{--fh:6.2%}
+.final-wick .halo{opacity:0;transition:opacity 1.2s ease .5s}
+.final.is-lit .final-wick .halo{opacity:1}
+@media (prefers-reduced-motion:reduce){.pot-glow{animation:none;opacity:.6}}
+
+/* 4. La cagnotte : chaque chiffre au-dessus de sa coupelle (verte à 38 %, rouge à 65 % de l'image) */
+.pot-head,.rules-head{position:absolute;top:9%;left:0;right:0;text-align:center}
+.pot-side{position:absolute;top:44%;transform:translate(-50%,-50%);text-align:center}
+.pot-green{left:38.4%} .pot-red{left:64.6%}
+.pot-num{display:block;overflow:hidden;padding-bottom:.04em;font:900 clamp(64px,7.5cqw,170px)/1 var(--display);font-variant-numeric:tabular-nums}
+.pot-cap{display:block;margin-top:6px;font:500 clamp(14px,1.05cqw,20px)/1 var(--mono)}
+.pot-green .pot-cap{color:var(--green)} .pot-red .pot-cap{color:var(--red-text)}
+.pot-result{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);width:min(90%,46cqw);text-align:center;font-size:clamp(16px,1.3cqw,24px);color:var(--muted)}
+.pot-result b{color:var(--text);font-weight:600}
+
+/* 5. Les règles, gravées sur la face de la stèle (face : 14 → 86 % en largeur, 28 → 81 % en hauteur) */
+.rules-head{top:3%}
+.rules-head .h2{font-size:clamp(40px,4.4cqw,84px)}   /* le titre ne touche jamais le haut de la stèle (retour Blind Stock) */
+.rules-head .kicker{margin-bottom:8px}
+.rule-list{position:absolute;left:18%;right:18%;top:31%;bottom:18%;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;column-gap:6%;row-gap:4%}
+.rule{align-self:center}
+.rule dt{font:800 clamp(20px,2.2cqw,44px)/1.05 var(--display);text-transform:uppercase;margin-bottom:8px;
+  color:#CFC8BA;text-shadow:0 -1px 0 rgba(0,0,0,.85),0 1px 0 rgba(255,255,255,.07)}   /* gravé : creusé dans la pierre */
+.rule dd{font-size:clamp(14px,1.15cqw,22px);line-height:1.5;color:#A39C8F;text-shadow:0 -1px 0 rgba(0,0,0,.8)}
+
+/* 6. Final : la rangée de bougies neuves en bas, le chrono dans la brume du haut */
+.final{position:relative;padding-block:40px}
+.final-head{position:absolute;top:4%;left:0;right:0;text-align:center}
+.final-clock{font:900 clamp(96px,10cqw,200px)/1 var(--display);margin:6px 0 10px}
+.final .h2{font-size:clamp(36px,calc(var(--frame) * .036),56px)}
+.final-picks{position:absolute;left:50%;bottom:4%;transform:translateX(-50%)}
+
+/* Pied de page */
+.foot{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:40px calc(var(--fx) + clamp(20px,6vw,86px)) 56px;border-top:1px solid var(--line)}
+.foot-note{font-size:14px;color:var(--muted);max-width:560px;text-align:right}
+
+/* ---------- Série des derniers résultats (hero) ---------- */
+.streak{display:flex;align-items:center;gap:12px;margin-top:18px}
+.streak-cap{font:800 14px/1 var(--display);text-transform:uppercase;letter-spacing:.03em;color:var(--muted)}
+.streak-row{display:flex;gap:6px;list-style:none}
+.streak-row li{width:22px;height:30px;display:grid;place-items:center;border-radius:6px;background:rgba(255,255,255,.04)}
+.streak-row .half{width:13px;height:19px;background:currentColor;-webkit-mask:url(../img/logo-mark.png) center/contain no-repeat;mask:url(../img/logo-mark.png) center/contain no-repeat}
+.streak-row .is-g{color:var(--green);box-shadow:inset 0 0 0 1px rgba(3,203,113,.35)}
+.streak-row .is-r{color:var(--red-text);box-shadow:inset 0 0 0 1px rgba(217,13,40,.4)}
+.streak-row li:last-child{box-shadow:inset 0 0 0 1px currentColor,0 0 18px -4px currentColor}
+
+/* ---------- Le ticket de pari ---------- */
+.slip-scrim{position:fixed;inset:0;z-index:40;background:rgba(3,3,3,.62);backdrop-filter:blur(4px)}
+.slip{position:fixed;top:0;right:0;bottom:0;z-index:41;width:min(460px,100%);overflow:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:96px 36px 36px;
+  background:radial-gradient(120% 60% at 50% 0%,rgba(var(--side-rgb),.16),transparent 60%),#0a0a09;
+  border-left:1px solid rgba(var(--side-rgb),.45);box-shadow:-40px 0 80px -20px rgba(0,0,0,.9);--side-rgb:3,203,113;transition:background .4s ease,border-color .4s ease}
+.slip[data-side="red"]{--side-rgb:217,13,40}
+.slip[hidden],.slip-scrim[hidden]{display:none}
+/* en tête du ticket : la bougie du site, éclairée de la couleur choisie */
+.slip-scene{position:relative;margin:-96px -36px 8px;height:250px;overflow:hidden;
+  -webkit-mask:linear-gradient(180deg,#000 55%,transparent 100%);mask:linear-gradient(180deg,#000 55%,transparent 100%)}
+.slip-scene img{position:absolute;left:50%;top:50%;height:150%;width:auto;transform:translate(-58%,-40%);max-width:none}
+.slip-light{position:absolute;inset:0;mix-blend-mode:screen;background:radial-gradient(60% 70% at 50% 70%,rgba(var(--side-rgb),.35),transparent 70%);transition:background .4s ease}
+.slip-x{position:absolute;top:26px;right:28px;background:none;border:0;color:var(--muted);font:600 14px/1 var(--body);cursor:pointer;padding:10px 6px}
+.slip-x:hover{color:var(--text)}
+.slip-kicker{font-size:16px;margin-bottom:10px}
+.slip-title{font:900 52px/.92 var(--display);text-transform:uppercase;margin-bottom:28px}
+.slip-sides{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:24px}
+.side{min-width:0;display:flex;align-items:center;gap:12px;padding:16px 14px;text-align:left;cursor:pointer;color:var(--muted);background:rgba(255,255,255,.03);
+  border:1px solid var(--line);border-radius:999px 10px 10px 999px;transition:all .25s var(--eo)}
+.side-red{border-radius:10px 999px 999px 10px}
+.side b{display:block;font:800 24px/1 var(--display);text-transform:uppercase;color:var(--text)}
+.side small{display:block;margin-top:4px;font-size:12px;line-height:1.3}
+.side .half{width:16px;height:23px}
+.side-green[aria-checked="true"]{background:rgba(3,203,113,.16);border-color:var(--green);color:var(--text);box-shadow:0 0 40px -10px rgba(3,203,113,.8)}
+.side-red[aria-checked="true"]{background:rgba(217,13,40,.16);border-color:var(--red);color:var(--text);box-shadow:0 0 40px -10px rgba(217,13,40,.8)}
+.side-green .half{color:var(--green)} .side-red .half{color:var(--red-text)}
+.side:focus-visible,.chips button:focus-visible,.slip-x:focus-visible{outline:2px solid var(--text);outline-offset:3px}
+.slip-amount{display:flex;align-items:baseline;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.slip-amount span:first-child{font-size:14px;color:var(--muted);min-width:64px}
+.slip-amount input{flex:1;min-width:0;background:none;border:0;color:var(--text);font:900 56px/1 var(--display);outline:none}
+.slip-amount .unit{font:500 15px/1 var(--mono);color:var(--muted)}
+.chips{display:flex;gap:6px;margin:14px 0 22px}
+.chips button{flex:1;min-width:0;height:40px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--muted);font:500 14px/1 var(--mono);cursor:pointer;transition:all .2s ease}
+.chips button:hover{color:var(--text);border-color:rgba(243,239,230,.4)}
+.chips button.is-on{color:var(--bg);background:var(--text);border-color:var(--text)}
+.slip-line{font-size:15px;line-height:1.55;color:var(--muted);margin-bottom:24px;min-height:70px}
+.slip-line b{color:var(--text);font-weight:600}
+/* le bouton du ticket : la vraie flamme, qui grandit au survol */
+.btn-light{width:100%;display:flex;align-items:center;gap:16px;padding:12px 22px 12px 14px;cursor:pointer;text-align:left;color:var(--text);
+  background:linear-gradient(180deg,rgba(243,239,230,.08),rgba(243,239,230,.02));border:1px solid rgba(243,239,230,.3);border-radius:14px;
+  transition:border-color .25s ease,box-shadow .3s var(--eo),transform .16s var(--eo)}
+.btn-light:hover{border-color:rgba(255,200,130,.75)}
+.btn-light:active{transform:scale(.98)}
+.btn-light:focus-visible{outline:2px solid var(--text);outline-offset:3px}
+.btn-light-flame{position:relative;width:34px;height:52px;flex:none;border-radius:8px;background:#020202;overflow:hidden}
+.btn-light-flame img{position:absolute;left:50%;bottom:2px;height:100%;width:auto;transform:translateX(-50%) scale(.72);transform-origin:50% 100%;mix-blend-mode:screen;transition:transform .45s var(--eo);max-width:none}
+.btn-light:hover .btn-light-flame img{transform:translateX(-50%) scale(.9)}
+.btn-light-txt b{display:block;font:800 26px/1 var(--display);text-transform:uppercase}
+.btn-light-txt small{display:block;margin-top:4px;font-size:13px;color:var(--muted)}
+.slip-note{margin-top:14px;font-size:14px;line-height:1.5;color:var(--muted);text-align:center}
+.slip-note.is-ok{color:var(--text)} .slip-note.is-err{color:#F2A0A9}
+.slip-note a,.slip-who button{color:var(--text);text-decoration:underline;text-underline-offset:3px;background:none;border:0;font:inherit;cursor:pointer;padding:0}
+.slip-pot{margin:-8px 0 12px;font:500 13px/1.5 var(--mono);color:var(--muted)}
+.slip-who{margin-top:12px;font-size:13px;color:var(--muted);text-align:center}
+.slip-wallets{display:grid;gap:6px;margin-top:12px}
+.slip-wallets button{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--text);font:600 15px/1 var(--body);cursor:pointer}
+.slip-wallets button:hover{border-color:rgba(243,239,230,.4)}
+.slip-wallets img{border-radius:4px}
+.slip-mine{margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}
+.slip-mine .kicker{font-size:16px;margin-bottom:6px}
+.slip-mine-line{font-size:15px;color:var(--text)}
+.slip-claim{margin-top:12px;width:100%;height:48px;border-radius:12px;border:1px solid var(--green);background:rgba(3,203,113,.16);color:var(--text);font:800 20px/1 var(--display);text-transform:uppercase;cursor:pointer}
+.slip-claim:hover{background:var(--green);color:var(--on-green)}
+.slip.is-busy .btn-light{cursor:progress;opacity:.85}
+html.slip-open{overflow:hidden}
+@media (max-width:820px){
+  .slip-scene{margin:-88px -20px 4px;height:200px}
+  .slip{top:auto;left:0;right:0;width:auto;max-height:92svh;border-left:0;border-top:1px solid rgba(var(--side-rgb),.45);border-radius:18px 18px 0 0;padding:88px 20px 28px}
+  .side{padding:12px 10px;gap:8px} .side small{font-size:11px}
+  .slip-title{font-size:42px}
+  .side b{font-size:20px}
+}
+
+/* ---------- Mobile : la scène en haut, le compte à rebours dessous, puis le texte ---------- */
+@media (max-width:820px){
+  .hero{height:auto;min-height:0;padding-bottom:40px;display:flex;flex-direction:column}
+  .stage{order:0} .clock{order:1} .hero-copy{order:2}
+  .stage{position:relative;top:0;left:50%;--sh:44svh;align-self:flex-start;transform:translateX(calc(-1 * var(--cx)));
+    -webkit-mask:linear-gradient(180deg,#000 78%,transparent 100%);mask:linear-gradient(180deg,#000 78%,transparent 100%)}
+  .glow{display:none}   /* sur mobile, la brume colorée de l'image suffit (pas de bord de calque visible) */
+  .clock{position:relative;left:auto;top:auto;transform:none;min-width:0;margin:-28px 20px 0;text-align:center}
+  .clock-label{font-size:18px}
+  .clock-num{font-size:96px;justify-content:center}
+  .clock-live{margin-top:8px;font-size:13px}
+  .streak{justify-content:center;margin-top:12px}
+  .hero-copy{position:relative;left:auto;top:auto;bottom:auto;transform:none;width:auto;margin:24px 20px 0}
+  .title{font-size:48px} .title-wax img{width:100%}
+  .lede{font-size:15px;margin:12px 0 20px}
+  .picks{width:100%} .picks .btn{flex:1;min-width:0}
+}
+@media (max-width:820px){
+  .top{background:var(--bg);padding-bottom:16px;border-bottom:1px solid var(--line)}
+  .hdr-wallet{height:40px;padding:0 12px 0 5px;font-size:15px} .hdr-wick{width:26px;height:28px} .hdr-wallet.is-on{font-size:11px}   /* bande pleine : aucun titre ne passe sous le logo */
+    .stage-wrap,.hero-fg{display:contents}
+  .how-pin{height:auto;overflow:visible;display:flex;flex-direction:column;padding-block:40px 60px}
+  .how-stage{position:relative;top:0;left:50%;--sh:52svh;transform:translateX(-58.1%);align-self:flex-start;flex:none}
+  .how-flood{display:none}
+  .how-copy{position:relative;left:auto;top:auto;transform:none;width:auto;padding-inline:20px;margin-top:-20px}
+  .steps{min-height:0;display:grid;gap:28px} .step{position:static;opacity:1;transform:none}
+  .scene3x2{width:100%;height:auto;aspect-ratio:auto;display:flex;flex-direction:column;align-items:center}
+  .scene3x2-img{position:relative;order:1;aspect-ratio:1536/1024;height:auto}
+  .pot-head,.rules-head,.final-head{position:static;order:0;padding:56px 20px 8px}
+  .pot .scene3x2{display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"head head" "img img" "g r" "res res"}
+  .pot-head{grid-area:head} .pot .scene3x2-img{grid-area:img;width:100%} .pot-green{grid-area:g} .pot-red{grid-area:r} .pot-result{grid-area:res}
+  .pot-side{position:static;transform:none;margin-top:-8px}
+  .pot-num{font-size:56px} .pot-cap{font-size:12px}
+  .pot-result{position:static;order:2;transform:none;width:auto;padding:16px 20px 0;font-size:16px}
+  /* sur mobile, la liste est gravée sur la pierre elle-même (la face de la stèle en fond) : jamais une dalle vide au-dessus du texte */
+  .rules .scene3x2-img{display:none}
+  .rule-list{position:static;order:2;display:grid;grid-template-columns:1fr;row-gap:24px;margin:16px 16px 0;padding:28px 22px;border-radius:6px;
+    background:#141414 url(../img/rules-slab.webp) 50% 58%/700% auto;box-shadow:inset 2px 0 0 rgba(3,203,113,.5),inset -2px 0 0 rgba(217,13,40,.5),0 30px 60px -20px rgba(0,0,0,.9)}
+  .final-picks{position:static;order:2;transform:none;margin-top:16px;width:calc(100% - 40px)}
+  .step-word{font-size:64px} .step-word span{transform:none}
+  .final{min-height:80vh}
+  .foot{flex-direction:column;align-items:flex-start} .foot-note{text-align:left}
+}
+@media (prefers-reduced-motion:reduce){
+  .scene-green,.scene-red,.stage-img,.wick,.glow,.btn,.half,.clock-num{transition:none}
+}
+.how-wick{transition:none}   /* piloté par la molette : aucune inertie */
+.pot-in{display:inline-block}
+.slip-wallets[hidden],.slip-mine[hidden],.slip-pot[hidden],.slip-who[hidden],.slip-note[hidden],.slip-claim[hidden]{display:none!important}
+
+/* l'historique des rondes dans le ticket : une ligne par ronde, la flamme coupée colorée du résultat */
+.slip-hist{list-style:none;margin-top:12px;display:grid;gap:10px}
+.slip-hist li{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.45;color:var(--muted)}
+.slip-hist b{color:var(--text);font-weight:600}
+.slip-hist em{font-style:normal;color:var(--text)}
+.slip-hist .half{width:12px;height:17px;flex:none;margin-top:2px;background:currentColor;-webkit-mask:url(../img/logo-mark.png) center/contain no-repeat;mask:url(../img/logo-mark.png) center/contain no-repeat}
+.hist-green .half{color:var(--green)} .hist-red .half{color:var(--red-text)} .hist-void .half,.hist-open .half{color:var(--muted)}
+.hist-share{margin-left:8px;padding:2px 10px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--text);font:600 12px/1.6 var(--body);cursor:pointer}
+.hist-share:hover{border-color:var(--text)}
+
+.hero-pot{margin-top:6px}
+.hero-pot b{font:500 15px/1 var(--mono)}
+.hero-pot[hidden]{display:none}
